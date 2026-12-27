@@ -124,3 +124,4 @@ MIT
 - Added the Electron desktop app (opened on macOS; Windows not tested yet)
 - Added student, staff and admin dashboard shells
 - Added an automated register and login test (passing)
+- Connected Firebase Authentication and Firestore, and confirmed registration saves to both
