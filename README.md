@@ -112,3 +112,15 @@ The landing page and login/register pages are complete. The backend API, role da
 ## License
 
 MIT
+
+## Development Log
+
+### 28 December 2026 (Day 1)
+
+- Added the Node.js and Express backend
+- Added register, login and profile APIs with rate limiting
+- Added local file storage for use before Firebase is set up
+- Wrote the Firebase Auth and Firestore connection (not tested yet)
+- Added the Electron desktop app (opened on macOS; Windows not tested yet)
+- Added student, staff and admin dashboard shells
+- Added an automated register and login test (passing)

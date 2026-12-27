@@ -1,0 +1,26 @@
+'use strict';
+const path = require('path');
+const express = require('express');
+const cors = require('cors');
+const config = require('./config');
+
+const app = express();
+app.disable('x-powered-by');
+app.use(cors({ origin: config.frontendUrl }));
+app.use(express.json({ limit: '100kb' }));
+
+app.get('/api/v1/health', (req, res) =>
+  res.json({ app: 'uniride', status: 'ok', database: config.firebase.enabled ? 'firebase' : 'local' }));
+app.use('/api/v1/auth', require('./routes/auth'));
+app.use('/api', (req, res) => res.status(404).json({ message: 'Not found.' }));
+
+// The desktop app loads the web frontend from this same server
+app.use(express.static(path.join(__dirname, '..', 'frontend')));
+
+app.use((err, req, res, next) => {
+  const status = err.status || 500;
+  if (status >= 500) console.error(err);
+  res.status(status).json({ message: status === 500 ? 'Something went wrong.' : err.message });
+});
+
+module.exports = app;

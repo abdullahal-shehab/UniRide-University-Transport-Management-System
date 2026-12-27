@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - UniRide</title>
+  <link rel="stylesheet" href="../css/main.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+</head>
+<body>
+  <div class="dash">
+    <aside class="dash__side">
+      <div class="dash__brand">UniRide</div>
+      <ul id="dash-menu"></ul>
+    </aside>
+    <main class="dash__main">
+      <div class="dash__top">
+        <h1 id="dash-title">Dashboard</h1>
+        <button type="button" class="btn btn--outline" id="dash-signout">Sign Out</button>
+      </div>
+      <section class="dash__card">
+        <h2 id="dash-status">Loading…</h2>
+        <dl id="dash-profile"></dl>
+      </section>
+    </main>
+  </div>
+  <script src="../js/dashboard.js"></script>
+</body>
+</html>

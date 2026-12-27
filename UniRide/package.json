@@ -10,7 +10,7 @@
     "dev:desktop": "cd desktop && npm start",
     "build:desktop": "cd desktop && npm run build",
     "build:android": "cd android && npm run build",
-    "install:all": "npm install && cd backend && npm install && cd ../frontend && npm install && cd ../desktop && npm install",
+    "install:all": "npm install && npm install --prefix backend && npm install --prefix desktop",
     "test": "cd backend && npm test",
     "lint": "cd backend && npm run lint"
   },

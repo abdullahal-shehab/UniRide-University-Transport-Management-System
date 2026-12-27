@@ -1,0 +1,57 @@
+/* Shared dashboard shell: checks the session, then shows the profile */
+(function () {
+  'use strict';
+
+  var API = 'http://localhost:3001/api/v1';
+  var STAFF_MODULES = ['Overview', 'Trips & Schedules', 'Routes & Stops', 'Announcements'];
+  var MENUS = {
+    student: ['Overview', 'Book a Seat', 'My Bookings', 'Live Tracking', 'Route Subscriptions', 'Notifications'],
+    faculty: ['Overview', 'Book a Seat', 'My Bookings', 'Live Tracking', 'Route Subscriptions', 'Notifications'],
+    transport_officer: STAFF_MODULES.concat(['Drivers & Helpers', 'Live Tracking', 'Analytics', 'Reports']),
+    driver: ['Overview', 'My Duty Roster', 'Share Location', 'Report Delay'],
+    helper: ['Overview', 'My Duty Roster', 'Attendance'],
+    admin: ['Overview', 'Users & Roles', 'Audit Logs', 'Backup & Restore']
+  };
+
+  function read(key) {
+    try { return sessionStorage.getItem(key) || localStorage.getItem(key); } catch (e) { return null; }
+  }
+  function signOut() {
+    ['uniride_token', 'uniride_user'].forEach(function (k) {
+      try { sessionStorage.removeItem(k); localStorage.removeItem(k); } catch (e) { /* ignore */ }
+    });
+    window.location.replace('../login.html');
+  }
+  // textContent keeps user-entered names from being run as HTML
+  function add(parent, tag, text) {
+    var el = document.createElement(tag);
+    el.textContent = text;
+    parent.appendChild(el);
+    return el;
+  }
+
+  var status = document.getElementById('dash-status');
+  document.getElementById('dash-signout').addEventListener('click', signOut);
+
+  var token = read('uniride_token');
+  if (!token) return signOut();
+
+  fetch(API + '/auth/me', { headers: { Authorization: 'Bearer ' + token } })
+    .then(function (res) {
+      if (res.status === 401 || res.status === 404) return signOut();
+      if (!res.ok) throw new Error();
+      return res.json().then(function (data) {
+        var u = data.user;
+        document.getElementById('dash-title').textContent = 'Welcome, ' + u.firstName;
+        (MENUS[u.role] || MENUS.student).forEach(function (name, i) {
+          var li = add(document.getElementById('dash-menu'), 'li', i ? name + ' (coming soon)' : name);
+          if (!i) li.className = 'is-active';
+        });
+        var dl = document.getElementById('dash-profile');
+        [['Name', u.firstName + ' ' + u.lastName], ['Email', u.email], ['ID', u.studentId], ['Role', u.role.replace('_', ' ')]]
+          .forEach(function (row) { add(dl, 'dt', row[0]); add(dl, 'dd', row[1] || '-'); });
+        status.textContent = 'Your profile';
+      });
+    })
+    .catch(function () { status.textContent = 'Cannot reach the server.'; });
+})();

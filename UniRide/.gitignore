@@ -62,3 +62,6 @@ temp/
 # Cache
 .cache/
 .eslintcache
+
+# Local user data (used before Firebase is set up)
+backend/data/
