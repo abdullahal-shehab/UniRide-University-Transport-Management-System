@@ -25,6 +25,7 @@ function createWindow() {
     minWidth: 900,
     minHeight: 600,
     title: 'UniRide',
+    icon: path.join(__dirname, 'icon.png'),
     show: false,
     webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true }
   });
@@ -48,6 +49,8 @@ if (!app.requestSingleInstanceLock()) {
     if (win) { win.restore(); win.focus(); }
   });
   app.whenReady().then(async () => {
+    // macOS shows the dock icon instead of the window icon
+    if (app.dock) app.dock.setIcon(path.join(__dirname, 'icon.png'));
     // macOS needs its menu for Cmd+C, Cmd+V and Cmd+Q
     if (process.platform !== 'darwin') Menu.setApplicationMenu(null);
     try {

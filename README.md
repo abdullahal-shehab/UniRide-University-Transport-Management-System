@@ -138,3 +138,4 @@ MIT
 - Added the create-admin command
 - Prototype note: there is no RFID or GPS hardware, so card numbers are typed in
 - Added automated tests (2 passing with local storage; Firebase not tested yet)
+- Added the new UniRide school bus logo to the website, dashboards and desktop app
