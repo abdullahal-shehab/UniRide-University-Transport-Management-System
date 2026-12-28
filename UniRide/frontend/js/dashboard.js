@@ -89,7 +89,11 @@
         [['Name', u.firstName + ' ' + u.lastName], ['Email', u.email], ['ID', u.studentId], ['Role', u.role.replace('_', ' ')]]
           .forEach(function (row) { add(dl, 'dt', row[0]); add(dl, 'dd', row[1] || '-'); });
         status.textContent = 'Your profile';
+        status.classList.remove('is-loading');
       });
     })
-    .catch(function () { status.textContent = 'Cannot reach the server.'; });
+    .catch(function () {
+      status.textContent = 'Cannot reach the server.';
+      status.classList.remove('is-loading');
+    });
 })();

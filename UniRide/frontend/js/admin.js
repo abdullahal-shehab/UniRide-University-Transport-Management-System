@@ -123,7 +123,12 @@
   var current = 'users';
   var editing = null;
 
-  function fail(err) { $('admin-msg').textContent = err.message; }
+  // Shows a message under the title, with the driving bus while working
+  function say(text, busy) {
+    $('admin-msg').textContent = text;
+    $('admin-msg').classList.toggle('is-loading', !!busy);
+  }
+  function fail(err) { say(err.message); }
 
   function buildForm(row) {
     var view = VIEWS[current];
@@ -166,9 +171,9 @@
   }
 
   function run(promise, done) {
-    $('admin-msg').textContent = 'Working…';
+    say('Working…', true);
     promise.then(function () { return show(current); })
-      .then(function () { $('admin-msg').textContent = done; }).catch(fail);
+      .then(function () { say(done); }).catch(fail);
   }
 
   function drawTable() {
@@ -223,7 +228,7 @@
     var b = el('button', VIEWS[name].title, $('admin-menu'));
     b.type = 'button';
     b.dataset.view = name;
-    b.addEventListener('click', function () { $('admin-msg').textContent = ''; show(name).catch(fail); });
+    b.addEventListener('click', function () { say(''); show(name).catch(fail); });
   });
 
   $('admin-form').addEventListener('submit', function (e) {

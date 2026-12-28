@@ -139,3 +139,5 @@ MIT
 - Prototype note: there is no RFID or GPS hardware, so card numbers are typed in
 - Added automated tests (2 passing with local storage; Firebase not tested yet)
 - Added the new UniRide school bus logo to the website, dashboards and desktop app
+- Added page, card, button and loading animations (turned off when reduced motion is preferred)
+- Restyled the screens with an Apple-inspired interface (system font, frosted sidebar, segmented sign-in tabs)

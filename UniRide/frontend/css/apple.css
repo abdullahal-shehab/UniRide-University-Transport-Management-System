@@ -1,0 +1,80 @@
+/* Apple-style layer: system font, grouped cards, frosted chrome, instant press feedback */
+:root {
+  --font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --c-primary: #0066d6;
+  --c-primary-dark: #0058b9;
+  --c-primary-soft: rgba(0, 113, 227, .1);
+  --c-text: #1d1d1f;
+  --c-muted: #6e6e73;
+  --c-border: rgba(0, 0, 0, .1);
+  --c-bg-alt: #f5f5f7;
+  --radius: 18px;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, .05);
+  --shadow-md: 0 6px 20px rgba(0, 0, 0, .06);
+  --shadow-lg: 0 18px 48px rgba(0, 0, 0, .1);
+}
+body { line-height: 1.47; }
+h1 { letter-spacing: -.022em; line-height: 1.1; }
+h2 { letter-spacing: -.016em; line-height: 1.2; }
+
+/* Buttons answer as soon as they are pressed */
+.btn { border-radius: 980px; min-height: 44px; }
+.btn:active:not(:disabled), .dash__side button:active, .auth-tab:active { transform: scale(.97); transition: transform .1s ease-out; }
+.btn--primary { box-shadow: none; }
+.btn--primary:hover:not(:disabled) { transform: none; }
+.btn--outline { background: rgba(0, 0, 0, .04); border-color: transparent; }
+.btn--outline:hover:not(:disabled) { background: rgba(0, 0, 0, .07); border-color: transparent; }
+
+/* Fields */
+.form-input, .form-select { border-radius: 12px; min-height: 44px; font-size: 1rem; }
+
+/* Frosted top bar */
+.header { background: rgba(255, 255, 255, .72); backdrop-filter: blur(20px) saturate(180%); -webkit-backdrop-filter: blur(20px) saturate(180%); }
+
+/* Sign-in: a single card with a segmented control */
+.auth-page { background: var(--c-bg-alt); }
+.auth-card { border: 0; border-radius: 22px; box-shadow: var(--shadow-lg); }
+.auth-tabs { margin: 16px 16px 0; padding: 3px; gap: 3px; border: 0; border-radius: 12px; background: rgba(118, 118, 128, .12); }
+.auth-tab { border: 0; border-radius: 9px; min-height: 36px; }
+.auth-tab--active { background: #fff; color: var(--c-text); box-shadow: 0 2px 8px rgba(0, 0, 0, .12); }
+
+/* Dashboards: sidebar and grouped content */
+.dash { background: var(--c-bg-alt); }
+.dash__side {
+  position: sticky; top: 0; height: 100vh; overflow-y: auto;
+  background: rgba(255, 255, 255, .7); backdrop-filter: blur(20px) saturate(180%); -webkit-backdrop-filter: blur(20px) saturate(180%);
+}
+.dash__brand { color: var(--c-text); letter-spacing: -.012em; }
+.dash__side li, .dash__side button { border-radius: 10px; }
+.dash__side button { min-height: 40px; }
+.dash__side li.is-active, .dash__side button[aria-current="page"] { background: var(--c-primary); color: #fff; }
+.dash__main { padding: 32px clamp(16px, 3vw, 40px); }
+.dash__top h1 { font-size: 2rem; }
+.dash__card { border: 0; box-shadow: var(--shadow-sm), var(--shadow-md); }
+.dash__table th { color: var(--c-muted); font-weight: 600; font-size: .78rem; }
+.dash__table tr:last-child td { border-bottom: 0; }
+
+/* Landing page cards */
+.feature-card, .role-card, .hero__mockup { border-color: transparent; border-radius: 20px; box-shadow: var(--shadow-md); }
+
+/* Motion: a smooth settle without bounce */
+@media (prefers-reduced-motion: no-preference) {
+  .auth-card, .auth-panel--active, .dash__top, .dash__card, .hero__content > *, .feature-card, .role-card {
+    animation-timing-function: cubic-bezier(.32, .72, 0, 1);
+    animation-duration: .4s;
+  }
+  /* A slow endless float can be uncomfortable to watch */
+  .hero__visual { animation: none; }
+}
+
+@media (max-width: 720px) {
+  .dash { flex-direction: column; }
+  .dash__side { position: static; width: auto; height: auto; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .header, .dash__side { background: #fff; backdrop-filter: none; -webkit-backdrop-filter: none; }
+}
+@media (prefers-contrast: more) {
+  :root { --c-border: #6e6e73; --c-muted: #3a3a3c; }
+  .dash__card, .auth-card, .btn--outline { border: 1px solid var(--c-border); }
+}
