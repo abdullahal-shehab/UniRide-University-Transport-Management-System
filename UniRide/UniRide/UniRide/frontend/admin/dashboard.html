@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin - UniRide</title>
+  <link rel="stylesheet" href="../css/main.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <link rel="stylesheet" href="../css/animations.css">
+</head>
+<body>
+  <div class="dash">
+    <aside class="dash__side">
+      <div class="dash__brand"><img src="../assets/favicon.svg" alt="" width="32" height="32">UniRide</div>
+      <nav id="admin-menu"></nav>
+    </aside>
+    <main class="dash__main">
+      <div class="dash__top">
+        <h1 id="admin-title">Admin</h1>
+        <button type="button" class="btn btn--outline" id="admin-signout">Sign Out</button>
+      </div>
+      <p class="dash__msg" id="admin-msg" role="status"></p>
+      <section class="dash__card" id="admin-editor" hidden>
+        <h2 id="admin-form-title"></h2>
+        <form id="admin-form" class="dash__form"></form>
+      </section>
+      <section class="dash__card dash__card--wide">
+        <table class="dash__table" id="admin-table"></table>
+      </section>
+    </main>
+  </div>
+  <script src="../js/admin.js"></script>
+</body>
+</html>
