@@ -1,38 +1,37 @@
 'use strict';
-const HttpError = require('../utils/HttpError');
+const v = require('./common');
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 // Staff and admin accounts are never created through public registration
 const PUBLIC_ROLES = ['student', 'faculty'];
 
-const text = (v) => (typeof v === 'string' ? v.trim() : '');
-
-function email(value) {
-  const v = text(value).toLowerCase();
-  if (!EMAIL_RE.test(v)) throw new HttpError(400, 'Please enter a valid email address.');
-  return v;
-}
-
-function registration(body = {}) {
-  const data = {
-    role: text(body.role),
-    firstName: text(body.firstName),
-    lastName: text(body.lastName),
-    email: email(body.email),
-    studentId: text(body.studentId),
-    password: typeof body.password === 'string' ? body.password : ''
+function account(body, roles) {
+  return {
+    role: v.oneOf(body.role, roles, 'role'),
+    firstName: v.required(body.firstName, 'First name'),
+    lastName: v.required(body.lastName, 'Last name'),
+    email: v.email(body.email),
+    studentId: v.studentId(body.studentId),
+    password: v.password(body.password)
   };
-  if (!PUBLIC_ROLES.includes(data.role)) throw new HttpError(400, 'Please select Student or Faculty.');
-  if (!data.firstName || !data.lastName) throw new HttpError(400, 'First and last name are required.');
-  if (!data.studentId) throw new HttpError(400, 'Student/Staff ID is required.');
-  if (data.password.length < 8) throw new HttpError(400, 'Password must be at least 8 characters.');
-  return data;
 }
 
 function login(body = {}) {
+  const identifier = v.required(body.identifier || body.email, 'University ID');
   const password = typeof body.password === 'string' ? body.password : '';
-  if (!password) throw new HttpError(400, 'Please enter your password.');
-  return { email: email(body.email), password };
+  if (!password) v.fail('Please enter your password.');
+  return { identifier, password };
 }
 
-module.exports = { registration, login, email };
+const profile = (body = {}) => ({
+  firstName: v.required(body.firstName, 'First name'),
+  lastName: v.required(body.lastName, 'Last name'),
+  phone: v.text(body.phone).slice(0, 20)
+});
+
+module.exports = {
+  registration: (body = {}) => account(body, PUBLIC_ROLES),
+  adminAccount: (body = {}) => account(body, v.ROLES),
+  login,
+  profile,
+  email: v.email
+};

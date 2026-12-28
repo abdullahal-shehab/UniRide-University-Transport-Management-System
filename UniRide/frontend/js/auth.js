@@ -10,7 +10,7 @@
     faculty: 'student/dashboard.html',
     transport_officer: 'staff/dashboard.html',
     driver: 'staff/dashboard.html',
-    helper: 'staff/dashboard.html',
+    conductor: 'staff/dashboard.html',
     admin: 'admin/dashboard.html'
   };
 
@@ -111,11 +111,11 @@
     var password = document.getElementById('login-password').value;
     var remember = document.getElementById('login-remember').checked;
 
-    if (!EMAIL_RE.test(email)) return showError(loginError, 'Please enter a valid email address.');
+    if (!email) return showError(loginError, 'Please enter your University ID or email.');
     if (!password) return showError(loginError, 'Please enter your password.');
 
     setBusy(loginBtn, true, 'Sign In');
-    request('/auth/login', { email: email, password: password })
+    request('/auth/login', { identifier: email, password: password })
       .then(function (data) {
         storeSession(data, remember);
         var role = (data.user && data.user.role) || 'student';

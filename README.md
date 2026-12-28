@@ -87,7 +87,10 @@ cp .env.example .env
 # 3. Install dependencies
 npm run install:all
 
-# 4. Start backend and frontend
+# 4. Create the first administrator
+npm run create-admin --prefix backend
+
+# 5. Start backend and frontend
 npm run dev
 ```
 
@@ -125,3 +128,13 @@ MIT
 - Added student, staff and admin dashboard shells
 - Added an automated register and login test (passing)
 - Connected Firebase Authentication and Firestore, and confirmed registration saves to both
+
+### 29 December 2026 (Day 2)
+
+- Sign in with University ID or email
+- Added server-side role checks for student, faculty, driver, conductor and admin
+- Added profile editing and password change (older sessions are signed out)
+- Added admin screens for users, RFID cards, buses, routes, trips and the audit log
+- Added the create-admin command
+- Prototype note: there is no RFID or GPS hardware, so card numbers are typed in
+- Added automated tests (2 passing with local storage; Firebase not tested yet)

@@ -9,3 +9,16 @@
 .dash__card dl { display: grid; grid-template-columns: 110px 1fr; gap: 8px; margin: 14px 0 0; }
 .dash__card dt { color: var(--c-muted); }
 .dash__card dd { margin: 0; }
+
+.dash__card + .dash__card { margin-top: 20px; }
+.dash__form { display: grid; gap: 12px; margin-top: 14px; }
+.dash__form label { display: grid; gap: 4px; font-size: .9rem; color: var(--c-muted); }
+.dash__form .dash__check { display: flex; align-items: center; gap: 8px; }
+.dash__msg { margin: 0; font-size: .9rem; min-height: 1.2em; }
+.dash__side button { width: 100%; text-align: left; border: 0; background: none; font: inherit; cursor: pointer; padding: 9px 10px; border-radius: 8px; color: var(--c-muted); }
+.dash__side button[aria-current="page"] { background: var(--c-primary-soft); color: var(--c-primary); font-weight: 600; }
+.dash__main { min-width: 0; }
+.dash__card--wide { max-width: none; overflow-x: auto; }
+.dash__table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.dash__table th, .dash__table td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--c-border); }
+.dash__table td button { min-height: 40px; margin-right: 6px; }
