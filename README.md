@@ -141,3 +141,13 @@ MIT
 - Added the new UniRide school bus logo to the website, dashboards and desktop app
 - Added page, card, button and loading animations (turned off when reduced motion is preferred)
 - Restyled the screens with an Apple-inspired interface (system font, frosted sidebar, segmented sign-in tabs)
+
+### 31 December 2026 (Day 3)
+
+- Added seat booking for students and faculty: upcoming trips, seat map, book, cancel and My Bookings
+- Two riders cannot take the same seat, and one rider gets one seat per trip
+- Reserved seats are held for long-distance students until the release cutoff
+- Student and faculty buses are kept separate; female-only buses need office verification
+- Trips and buses with bookings cannot be changed in ways that break those bookings
+- Added an automated booking test (local storage)
+

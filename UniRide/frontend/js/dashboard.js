@@ -30,6 +30,13 @@
     return el;
   }
 
+  function openView(name, button) {
+    document.querySelectorAll('[data-view]').forEach(function (v) { v.hidden = v.dataset.view !== name; });
+    document.querySelectorAll('#dash-menu button').forEach(function (b) { b.removeAttribute('aria-current'); });
+    button.setAttribute('aria-current', 'page');
+    document.dispatchEvent(new CustomEvent('uniride:view', { detail: name }));
+  }
+
   // Sends a form to the API and shows the result under it
   function wire(id, path, done) {
     var form = document.getElementById(id);
@@ -81,8 +88,16 @@
         var u = data.user;
         document.getElementById('dash-title').textContent = 'Welcome, ' + u.firstName;
         (MENUS[u.role] || MENUS.student).forEach(function (name, i) {
-          var li = add(document.getElementById('dash-menu'), 'li', i ? name + ' (coming soon)' : name);
-          if (!i) li.className = 'is-active';
+          var li = add(document.getElementById('dash-menu'), 'li', '');
+          // A menu item works when the page has a matching screen
+          if (i && !document.querySelector('[data-view="' + name + '"]')) {
+            li.textContent = name + ' (coming soon)';
+            return;
+          }
+          var button = add(li, 'button', name);
+          button.type = 'button';
+          if (!i) button.setAttribute('aria-current', 'page');
+          button.addEventListener('click', function () { openView(name, button); });
         });
         var dl = document.getElementById('dash-profile');
         setupForms(u);

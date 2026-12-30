@@ -3,6 +3,7 @@ const crypto = require('crypto');
 const db = require('./db');
 const store = require('./userStore');
 const audit = require('./audit');
+const { activeBookings } = require('./bookingService');
 const validate = require('../validators/auth');
 const v = require('../validators/common');
 const HttpError = require('../utils/HttpError');
@@ -25,6 +26,7 @@ async function updateUser(actor, id, body = {}) {
   if (body.role !== undefined) patch.role = v.oneOf(body.role, v.ROLES, 'role');
   if (body.active !== undefined) patch.active = body.active === true;
   if (body.longDistance !== undefined) patch.longDistance = body.longDistance === true;
+  if (body.female !== undefined) patch.female = body.female === true;
   const roleChanges = patch.role !== undefined && patch.role !== user.role;
   if (id === actor.id && (roleChanges || patch.active === false)) {
     v.fail('You cannot disable your own account or change your own role.');
@@ -127,12 +129,29 @@ async function trip(body, id) {
 
 const RESOURCES = { buses: { build: bus, usedBy: 'busId' }, routes: { build: route, usedBy: 'routeId' }, trips: { build: trip } };
 
+// A change to a bus or trip must not leave a booked seat that no longer exists
+async function protectBookings(name, id, data) {
+  const booked = await activeBookings();
+  if (!booked.length) return;
+  const trips = (await openTrips()).filter((t) => (name === 'buses' ? t.busId === id : t.id === id));
+  for (const t of trips) {
+    const seats = booked.filter((b) => b.tripId === t.id).map((b) => b.seat);
+    if (!seats.length) continue;
+    const before = await db.get('buses', t.busId);
+    const after = name === 'buses' ? data : await db.get('buses', data.busId);
+    if (Math.max(...seats) > after.capacity || after.fleet !== before.fleet || (after.femaleOnly && !before.femaleOnly)) {
+      v.fail('Riders have booked seats. This change would make their bookings invalid.');
+    }
+  }
+}
+
 async function save(actor, name, id, body = {}) {
   if (id) await must(name, id, 'Record');
   const data = await RESOURCES[name].build(body, id);
   if (id && name === 'buses' && (await openTrips()).some((t) => t.busId === id && t.reservedSeats > data.capacity)) {
     v.fail('A scheduled trip reserves more seats than this capacity.');
   }
+  if (id && name !== 'routes') await protectBookings(name, id, data);
   const key = id || crypto.randomUUID();
   await db.set(name, key, data);
   await audit.record(actor, `${name}.${id ? 'update' : 'create'}`, key, data.name || `${data.date} ${data.time}`);
@@ -142,6 +161,9 @@ async function save(actor, name, id, body = {}) {
 async function remove(actor, name, id) {
   await must(name, id, 'Record');
   const { usedBy } = RESOURCES[name];
+  if (name === 'trips' && (await db.list('bookings')).some((b) => b.tripId === id)) {
+    v.fail('This trip has bookings. Set its status to cancelled instead.');
+  }
   if (usedBy && (await db.list('trips')).some((t) => t[usedBy] === id)) {
     v.fail('Trips still use this record. Remove those trips first.');
   }

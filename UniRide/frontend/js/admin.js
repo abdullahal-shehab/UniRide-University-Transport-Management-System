@@ -69,6 +69,11 @@
       actions: function (r) {
         var off = r.active === false;
         var list = [[off ? 'Enable' : 'Disable', function () { return api('PATCH', '/admin/users/' + r.id, { active: off }); }]];
+        if (r.role === 'student' || r.role === 'faculty') {
+          list.push([r.female ? 'Remove female verification' : 'Verify female', function () {
+            return api('PATCH', '/admin/users/' + r.id, { female: !r.female });
+          }]);
+        }
         if (r.role === 'student') {
           list.push([r.longDistance ? 'Remove long distance' : 'Mark long distance', function () {
             return api('PATCH', '/admin/users/' + r.id, { longDistance: !r.longDistance });

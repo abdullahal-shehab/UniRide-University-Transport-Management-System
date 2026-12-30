@@ -13,6 +13,7 @@ app.get('/api/v1/health', (req, res) =>
   res.json({ app: 'uniride', status: 'ok', database: config.firebase.enabled ? 'firebase' : 'local' }));
 app.use('/api/v1/auth', require('./routes/auth'));
 app.use('/api/v1/admin', require('./routes/admin'));
+app.use('/api/v1', require('./routes/bookings'));
 app.use('/api', (req, res) => res.status(404).json({ message: 'Not found.' }));
 
 // The desktop app loads the web frontend from this same server
