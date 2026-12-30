@@ -20,8 +20,12 @@ const isReserved = (trip, seat, user) => seat <= trip.reservedSeats && !user.lon
 async function summary(trip) {
   const [route, bus] = await Promise.all([db.get('routes', trip.routeId), db.get('buses', trip.busId)]);
   return {
-    id: trip.id, date: trip.date, time: trip.time, status: trip.status,
+    id: trip.id, routeId: trip.routeId, busId: trip.busId,
+    date: trip.date, time: trip.time, status: trip.status,
+    delayMinutes: trip.delayMinutes || 0, delayReason: trip.delayReason || '',
+    rescheduledFrom: trip.rescheduledFrom || null,
     route: route?.name || '-', stops: (route?.stops || []).map((s) => s.name),
+    stopsDetail: route?.stops || [],
     bus: bus?.name || '-', fleet: bus?.fleet, capacity: bus?.capacity || 0, femaleOnly: bus?.femaleOnly === true
   };
 }
@@ -36,14 +40,15 @@ function refusal(info, user) {
 async function openTrip(id) {
   const trip = await db.get('trips', String(id));
   if (!trip) throw new HttpError(404, 'Trip not found.');
-  if (trip.status !== 'scheduled') v.fail('This trip was cancelled.');
+  if (trip.status === 'cancelled') v.fail('This trip was cancelled.');
+  if (trip.status === 'completed') v.fail('This trip has already completed.');
   if (departure(trip) <= Date.now()) v.fail('This trip has already left.');
   return trip;
 }
 
 async function upcoming(user) {
   const trips = (await db.list('trips'))
-    .filter((t) => t.status === 'scheduled' && departure(t) > Date.now())
+    .filter((t) => ['scheduled', 'delayed'].includes(t.status) && departure(t) > Date.now())
     .sort(byDeparture);
   const bookings = await activeBookings();
   const items = [];
@@ -110,8 +115,13 @@ async function mine(user) {
     const info = await summary(trip);
     let state = b.status;
     if (b.status === 'booked' && trip.status === 'cancelled') state = 'trip cancelled';
+    else if (b.status === 'booked' && trip.status === 'delayed') state = `delayed (+${trip.delayMinutes || 0}m)`;
     else if (b.status === 'booked' && departure(trip) <= Date.now()) state = 'departed';
-    items.push({ id: b.id, seat: b.seat, state, date: info.date, time: info.time, route: info.route, bus: info.bus });
+    items.push({
+      id: b.id, seat: b.seat, state, date: info.date, time: info.time,
+      route: info.route, routeId: info.routeId, bus: info.bus,
+      delayMinutes: info.delayMinutes, delayReason: info.delayReason
+    });
   }
   return items.sort((a, b) => byDeparture(b, a));
 }

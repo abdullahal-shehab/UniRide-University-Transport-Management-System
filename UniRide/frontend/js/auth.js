@@ -2,8 +2,16 @@
 (function () {
   'use strict';
 
-  // Change this to match API_BASE_URL in your backend .env
-  var API_BASE_URL = 'http://localhost:3001/api/v1';
+  // Uses the same hosted API as the Electron app (or local dev port 3001)
+  var API_BASE_URL = (function () {
+    if (window.UNIRIDE_API_BASE_URL) return String(window.UNIRIDE_API_BASE_URL).replace(/\/$/, '');
+    var meta = document.querySelector('meta[name="uniride-api-base"]');
+    if (meta && meta.content) return meta.content.replace(/\/$/, '');
+    if (window.location && /^https?:/.test(window.location.protocol) && window.location.port !== '3000') {
+      return window.location.origin + '/api/v1';
+    }
+    return 'http://localhost:3001/api/v1';
+  })();
 
   var DASHBOARDS = {
     student: 'student/dashboard.html',
@@ -11,6 +19,7 @@
     transport_officer: 'staff/dashboard.html',
     driver: 'staff/dashboard.html',
     conductor: 'staff/dashboard.html',
+    helper: 'staff/dashboard.html',
     admin: 'admin/dashboard.html'
   };
 

@@ -1,0 +1,282 @@
+{
+  "info": {
+    "name": "UniRide API v1",
+    "_postman_id": "a7f3c910-4b2e-4f88-9e12-uniride-api-v1",
+    "description": "Complete REST API collection for UniRide University Transport Management System. Import UniRide.postman_environment.json alongside this collection.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3001/api/v1" },
+    { "key": "token", "value": "" },
+    { "key": "routeId", "value": "" },
+    { "key": "busId", "value": "" },
+    { "key": "tripId", "value": "" },
+    { "key": "bookingId", "value": "" },
+    { "key": "userId", "value": "" },
+    { "key": "rosterId", "value": "" },
+    { "key": "notificationId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "System",
+      "item": [
+        { "name": "Health Check", "request": { "auth": { "type": "noauth" }, "method": "GET", "url": "{{baseUrl}}/health" } }
+      ]
+    },
+    {
+      "name": "Auth & Profile",
+      "item": [
+        {
+          "name": "Register Student/Faculty",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"role\": \"student\",\n  \"firstName\": \"Ayesha\",\n  \"lastName\": \"Karim\",\n  \"email\": \"ayesha@university.edu\",\n  \"studentId\": \"2023100000471\",\n  \"password\": \"password123\"\n}" },
+            "url": "{{baseUrl}}/auth/register"
+          }
+        },
+        {
+          "name": "Login (saves token)",
+          "event": [{
+            "listen": "test",
+            "script": { "exec": ["const json = pm.response.json(); if (json.token) pm.environment.set('token', json.token);"], "type": "text/javascript" }
+          }],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"identifier\": \"ADM-001\",\n  \"password\": \"password123\"\n}" },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "Forgot Password",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{ \"email\": \"ayesha@university.edu\" }" },
+            "url": "{{baseUrl}}/auth/forgot-password"
+          }
+        },
+        { "name": "Get My Profile", "request": { "method": "GET", "url": "{{baseUrl}}/auth/me" } },
+        {
+          "name": "Update My Profile",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{ \"firstName\": \"Ayesha\", \"lastName\": \"Karim\", \"phone\": \"01700000000\" }" },
+            "url": "{{baseUrl}}/auth/me"
+          }
+        },
+        {
+          "name": "Change Password",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{ \"currentPassword\": \"password123\", \"newPassword\": \"newpassword123\" }" },
+            "url": "{{baseUrl}}/auth/password"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Routes (Public Read)",
+      "item": [
+        { "name": "List Routes", "request": { "method": "GET", "url": "{{baseUrl}}/routes" } },
+        { "name": "Get Route", "request": { "method": "GET", "url": "{{baseUrl}}/routes/{{routeId}}" } }
+      ]
+    },
+    {
+      "name": "Bookings (Rider)",
+      "item": [
+        { "name": "Upcoming Trips", "request": { "method": "GET", "url": "{{baseUrl}}/trips" } },
+        { "name": "Trip Seat Map", "request": { "method": "GET", "url": "{{baseUrl}}/trips/{{tripId}}/seats" } },
+        {
+          "name": "Book Seat",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{ \"seat\": 5 }" },
+            "url": "{{baseUrl}}/trips/{{tripId}}/bookings"
+          }
+        },
+        { "name": "My Bookings", "request": { "method": "GET", "url": "{{baseUrl}}/bookings" } },
+        { "name": "Cancel Booking", "request": { "method": "POST", "url": "{{baseUrl}}/bookings/{{bookingId}}/cancel" } }
+      ]
+    },
+    {
+      "name": "Transport & Officer",
+      "item": [
+        { "name": "Officer Dashboard", "request": { "method": "GET", "url": "{{baseUrl}}/officer/dashboard" } },
+        { "name": "List Active Crew", "request": { "method": "GET", "url": "{{baseUrl}}/transport/crew" } },
+        { "name": "List Buses", "request": { "method": "GET", "url": "{{baseUrl}}/transport/buses" } },
+        {
+          "name": "Create Bus",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{ \"name\": \"UniRide-01\", \"fleet\": \"student\", \"capacity\": 36, \"plateNumber\": \"DM-BA-11-2045\", \"femaleOnly\": false }" },
+            "url": "{{baseUrl}}/transport/buses"
+          }
+        },
+        { "name": "Update Bus", "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{ \"name\": \"UniRide-01\", \"fleet\": \"student\", \"capacity\": 40 }" }, "url": "{{baseUrl}}/transport/buses/{{busId}}" } },
+        { "name": "Delete Bus", "request": { "method": "DELETE", "url": "{{baseUrl}}/transport/buses/{{busId}}" } },
+        { "name": "List Routes (Officer)", "request": { "method": "GET", "url": "{{baseUrl}}/transport/routes" } },
+        {
+          "name": "Create Route",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Uttara Express\",\n  \"description\": \"Morning route\",\n  \"color\": \"#0066d6\",\n  \"stops\": [\n    { \"name\": \"Uttara Sector 10\", \"lat\": 23.8759, \"lng\": 90.3795, \"type\": \"pickup\", \"offsetMin\": 0 },\n    { \"name\": \"Main Campus\", \"lat\": 23.8103, \"lng\": 90.4125, \"type\": \"dropoff\", \"offsetMin\": 35 }\n  ]\n}" },
+            "url": "{{baseUrl}}/transport/routes"
+          }
+        },
+        { "name": "Delete Route", "request": { "method": "DELETE", "url": "{{baseUrl}}/transport/routes/{{routeId}}" } },
+        { "name": "List Trips", "request": { "method": "GET", "url": "{{baseUrl}}/transport/trips" } },
+        {
+          "name": "Check Trip Conflict",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{ \"routeId\": \"{{routeId}}\", \"busId\": \"{{busId}}\", \"driverId\": \"{{userId}}\", \"conductorId\": \"{{userId}}\", \"date\": \"2027-05-10\", \"time\": \"08:00\", \"durationMinutes\": 60 }" },
+            "url": "{{baseUrl}}/transport/trips/check-conflict"
+          }
+        },
+        {
+          "name": "Reschedule Trip",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{ \"date\": \"2027-05-10\", \"time\": \"09:00\", \"reason\": \"Exam schedule\" }" },
+            "url": "{{baseUrl}}/transport/trips/{{tripId}}/reschedule"
+          }
+        },
+        {
+          "name": "Update Trip Status / Report Delay",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{ \"status\": \"delayed\", \"delayMinutes\": 15, \"delayReason\": \"Traffic\", \"notify\": true }" },
+            "url": "{{baseUrl}}/transport/trips/{{tripId}}/status"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Drivers, Helpers & Rosters",
+      "item": [
+        { "name": "List Staff Profiles", "request": { "method": "GET", "url": "{{baseUrl}}/staff/profiles" } },
+        {
+          "name": "Update Staff Profile",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{ \"licenseNumber\": \"DL-40128\", \"licenseClass\": \"Heavy\", \"licenseExpiry\": \"2028-06-30\", \"experienceYears\": 6, \"availability\": \"available\", \"assignedBusId\": \"{{busId}}\" }" },
+            "url": "{{baseUrl}}/staff/profiles/{{userId}}"
+          }
+        },
+        { "name": "List Duty Rosters", "request": { "method": "GET", "url": "{{baseUrl}}/staff/rosters" } },
+        {
+          "name": "Create Duty Roster",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{ \"staffId\": \"{{userId}}\", \"date\": \"2027-05-10\", \"shift\": \"morning\", \"startTime\": \"07:00\", \"endTime\": \"14:00\", \"busId\": \"{{busId}}\", \"routeId\": \"{{routeId}}\" }" },
+            "url": "{{baseUrl}}/staff/rosters"
+          }
+        },
+        { "name": "Delete Duty Roster", "request": { "method": "DELETE", "url": "{{baseUrl}}/staff/rosters/{{rosterId}}" } },
+        { "name": "My Assigned Trips", "request": { "method": "GET", "url": "{{baseUrl}}/staff/my-trips" } },
+        { "name": "My Duty Roster", "request": { "method": "GET", "url": "{{baseUrl}}/staff/my-roster" } },
+        { "name": "Trip Boarding Manifest", "request": { "method": "GET", "url": "{{baseUrl}}/staff/trips/{{tripId}}/manifest" } },
+        {
+          "name": "Mark Attendance (RFID or User)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{ \"cardUid\": \"CARD01\", \"status\": \"boarded\" }" },
+            "url": "{{baseUrl}}/staff/trips/{{tripId}}/attendance"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Live Tracking & OSRM Routing",
+      "item": [
+        { "name": "Tracking Config", "request": { "method": "GET", "url": "{{baseUrl}}/tracking/config" } },
+        { "name": "List Live Buses", "request": { "method": "GET", "url": "{{baseUrl}}/tracking/live" } },
+        { "name": "Single Bus Location & ETA", "request": { "method": "GET", "url": "{{baseUrl}}/tracking/buses/{{busId}}" } },
+        {
+          "name": "Update Bus GPS",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{ \"busId\": \"{{busId}}\", \"tripId\": \"{{tripId}}\", \"lat\": 23.8513, \"lng\": 90.4080, \"speedKmh\": 28 }" },
+            "url": "{{baseUrl}}/tracking/update"
+          }
+        },
+        { "name": "Stop Tracking", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{ \"busId\": \"{{busId}}\" }" }, "url": "{{baseUrl}}/tracking/stop" } },
+        { "name": "Cached OSRM Route Geometry", "request": { "method": "GET", "url": "{{baseUrl}}/routing/route/{{routeId}}" } },
+        { "name": "Cached OSRM Preview", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{ \"stops\": [{ \"lat\": 23.8759, \"lng\": 90.3795 }, { \"lat\": 23.8103, \"lng\": 90.4125 }] }" }, "url": "{{baseUrl}}/routing/preview" } },
+        { "name": "Cached OSRM ETA", "request": { "method": "GET", "url": "{{baseUrl}}/routing/eta?lat=23.8513&lng=90.4080&destLat=23.8103&destLng=90.4125" } },
+        { "name": "OSRM Cache Stats", "request": { "method": "GET", "url": "{{baseUrl}}/routing/cache-stats" } },
+        { "name": "Clear OSRM Cache", "request": { "method": "DELETE", "url": "{{baseUrl}}/routing/cache" } }
+      ]
+    },
+    {
+      "name": "Notifications & Subscriptions",
+      "item": [
+        { "name": "List My Notifications", "request": { "method": "GET", "url": "{{baseUrl}}/notifications" } },
+        { "name": "Mark Notification Read", "request": { "method": "POST", "url": "{{baseUrl}}/notifications/{{notificationId}}/read" } },
+        { "name": "Mark All Read", "request": { "method": "POST", "url": "{{baseUrl}}/notifications/read-all" } },
+        { "name": "Register FCM Token", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{ \"token\": \"fcm-device-token\", \"platform\": \"web\" }" }, "url": "{{baseUrl}}/notifications/fcm-token" } },
+        { "name": "List Announcements", "request": { "method": "GET", "url": "{{baseUrl}}/notifications/announcements" } },
+        { "name": "Publish Announcement", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{ \"title\": \"Shuttle Update\", \"message\": \"Morning buses running on time.\" }" }, "url": "{{baseUrl}}/notifications/announcements" } },
+        { "name": "Send Alert", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{ \"type\": \"delay\", \"severity\": \"warning\", \"routeId\": \"{{routeId}}\", \"title\": \"Bus Delayed\", \"message\": \"15 min delay due to traffic.\", \"sendPush\": true }" }, "url": "{{baseUrl}}/notifications/send" } },
+        { "name": "Delete Notification", "request": { "method": "DELETE", "url": "{{baseUrl}}/notifications/{{notificationId}}" } },
+        { "name": "List Subscriptions", "request": { "method": "GET", "url": "{{baseUrl}}/subscriptions" } },
+        { "name": "Subscribe to Route", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{ \"routeId\": \"{{routeId}}\", \"preferredStop\": \"Airport Gate\", \"notifyDelay\": true, \"notifyCancel\": true, \"notifyRouteChange\": true }" }, "url": "{{baseUrl}}/subscriptions" } },
+        { "name": "Update Subscription", "request": { "method": "PATCH", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{ \"notifyDelay\": true, \"notifyCancel\": false }" }, "url": "{{baseUrl}}/subscriptions/{{routeId}}" } },
+        { "name": "Unsubscribe from Route", "request": { "method": "DELETE", "url": "{{baseUrl}}/subscriptions/{{routeId}}" } }
+      ]
+    },
+    {
+      "name": "Analytics & Reports",
+      "item": [
+        { "name": "Analytics Overview", "request": { "method": "GET", "url": "{{baseUrl}}/analytics/overview" } },
+        { "name": "Preview Report", "request": { "method": "GET", "url": "{{baseUrl}}/reports/preview?type=ridership" } },
+        { "name": "Export Report PDF", "request": { "method": "GET", "url": "{{baseUrl}}/reports/export?type=ridership&format=pdf" } },
+        { "name": "Export Report Excel", "request": { "method": "GET", "url": "{{baseUrl}}/reports/export?type=bookings&format=xlsx" } }
+      ]
+    },
+    {
+      "name": "Admin & Security",
+      "item": [
+        { "name": "List Users", "request": { "method": "GET", "url": "{{baseUrl}}/admin/users" } },
+        {
+          "name": "Create User",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{ \"role\": \"transport_officer\", \"firstName\": \"Tariq\", \"lastName\": \"Rahman\", \"email\": \"officer@uniride.edu\", \"studentId\": \"OFF-001\", \"password\": \"password123\" }" },
+            "url": "{{baseUrl}}/admin/users"
+          }
+        },
+        { "name": "Update User", "request": { "method": "PATCH", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{ \"longDistance\": true }" }, "url": "{{baseUrl}}/admin/users/{{userId}}" } },
+        { "name": "List RFID Cards", "request": { "method": "GET", "url": "{{baseUrl}}/admin/cards" } },
+        { "name": "Link RFID Card", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{ \"uid\": \"CARD01\", \"studentId\": \"STU-001\" }" }, "url": "{{baseUrl}}/admin/cards" } },
+        { "name": "Revoke RFID Card", "request": { "method": "POST", "url": "{{baseUrl}}/admin/cards/CARD01/revoke" } },
+        { "name": "Search Audit Logs", "request": { "method": "GET", "url": "{{baseUrl}}/admin/audit?limit=100" } },
+        { "name": "Backup Stats", "request": { "method": "GET", "url": "{{baseUrl}}/admin/backup/stats" } },
+        { "name": "Export Backup Snapshot", "request": { "method": "GET", "url": "{{baseUrl}}/admin/backup?download=1" } },
+        { "name": "Restore Backup", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{ \"mode\": \"merge\", \"backup\": { \"app\": \"uniride\", \"version\": 1, \"data\": {} } }" }, "url": "{{baseUrl}}/admin/restore" } }
+      ]
+    }
+  ]
+}

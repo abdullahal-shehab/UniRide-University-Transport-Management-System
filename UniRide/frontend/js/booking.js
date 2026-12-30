@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  var API = 'http://localhost:3001/api/v1';
+  var API = (window.UniRide && window.UniRide.API) || 'http://localhost:3001/api/v1';
   var $ = function (id) { return document.getElementById(id); };
 
   function token() {
@@ -46,8 +46,9 @@
 
   function loadTrips() {
     return api('GET', '/trips').then(function (json) {
-      table('trip-table', ['Date', 'Time', 'Route', 'Bus', 'Free seats', ''], json.items, function (trip, tr) {
-        [trip.date, trip.time, trip.route, trip.bus, String(trip.free)].forEach(function (value) { el('td', value, tr); });
+      table('trip-table', ['Date', 'Time', 'Route', 'Bus', 'Free seats', 'Status', ''], json.items, function (trip, tr) {
+        var stLabel = trip.status === 'delayed' ? 'delayed (+' + (trip.delayMinutes || 0) + 'm)' : (trip.status || 'scheduled');
+        [trip.date, trip.time, trip.route, trip.bus, String(trip.free), stLabel].forEach(function (value) { el('td', value, tr); });
         button(trip.mySeat ? 'Your seat: ' + trip.mySeat : 'Choose seat', el('td', '', tr), function () {
           $('book-msg').textContent = '';
           loadSeats(trip.id).catch(function (e) { $('book-msg').textContent = e.message; });
@@ -108,6 +109,16 @@
     if (!load) return;
     $('seat-panel').hidden = true;
     $(load[1]).textContent = '';
-    load[0]().catch(function (err) { $(load[1]).textContent = err.message; });
+    var retryLoad = function () {
+      $(load[1]).textContent = '';
+      load[0]().catch(function (err) {
+        if (window.UniRide && window.UniRide.showError) {
+          window.UniRide.showError($(load[1]), err.message, retryLoad);
+        } else {
+          $(load[1]).textContent = err.message;
+        }
+      });
+    };
+    retryLoad();
   });
 })();
