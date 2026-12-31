@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - UniRide</title>
+  <link rel="stylesheet" href="../css/main.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <link rel="stylesheet" href="../css/animations.css">
+  <link rel="stylesheet" href="../css/apple.css">
+</head>
+<body>
+  <div class="dash">
+    <aside class="dash__side">
+      <div class="dash__brand"><img src="../assets/favicon.svg" alt="" width="32" height="32">UniRide</div>
+      <ul id="dash-menu"></ul>
+    </aside>
+    <main class="dash__main">
+      <div class="dash__top">
+        <h1 id="dash-title">Dashboard</h1>
+        <button type="button" class="btn btn--outline" id="dash-signout">Sign Out</button>
+      </div>
+      <div data-view="Overview">
+      <section class="dash__card">
+        <h2 id="dash-status" class="is-loading">Loading…</h2>
+        <dl id="dash-profile"></dl>
+      </section>
+      <section class="dash__card">
+        <h2>Edit profile</h2>
+        <form id="profile-form" class="dash__form">
+          <label>First name <input class="form-input" name="firstName" required></label>
+          <label>Last name <input class="form-input" name="lastName" required></label>
+          <label>Phone <input class="form-input" name="phone"></label>
+          <button class="btn btn--primary">Save profile</button>
+          <p class="dash__msg" role="status"></p>
+        </form>
+      </section>
+      <section class="dash__card">
+        <h2>Change password</h2>
+        <form id="password-form" class="dash__form">
+          <label>Current password <input class="form-input" type="password" name="currentPassword" autocomplete="current-password" required></label>
+          <label>New password <input class="form-input" type="password" name="newPassword" autocomplete="new-password" minlength="8" required></label>
+          <button class="btn btn--primary">Change password</button>
+          <p class="dash__msg" role="status"></p>
+        </form>
+      </section>
+      </div>
+      <div data-view="Book a Seat" hidden>
+        <p class="dash__msg" id="book-msg" role="status"></p>
+        <section class="dash__card dash__card--wide" id="seat-panel" hidden>
+          <h2 id="seat-title"></h2>
+          <p id="seat-info"></p>
+          <p class="seat-key">White: free · Grey: taken · Dashed: reserved · Blue: yours</p>
+          <div class="seats" id="seat-grid"></div>
+        </section>
+        <section class="dash__card dash__card--wide">
+          <h2>Upcoming trips</h2>
+          <table class="dash__table" id="trip-table"></table>
+        </section>
+      </div>
+      <div data-view="My Bookings" hidden>
+        <p class="dash__msg" id="mine-msg" role="status"></p>
+        <section class="dash__card dash__card--wide">
+          <table class="dash__table" id="mine-table"></table>
+        </section>
+      </div>
+    </main>
+  </div>
+  <script src="../js/common.js"></script>
+  <script src="../js/dashboard.js"></script>
+  <script src="../js/booking.js"></script>
+  <script src="../js/features.js"></script>
+</body>
+</html>
